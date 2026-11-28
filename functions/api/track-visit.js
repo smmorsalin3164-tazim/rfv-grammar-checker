@@ -16,6 +16,7 @@ export async function onRequestPost({ request, env }) {
     await env.DB.prepare(
       'INSERT INTO site_click_excluded_devices (device_hash, added_at) VALUES (?, ?) ON CONFLICT(device_hash) DO NOTHING'
     ).bind(deviceHash, Date.now()).run();
+    await env.DB.prepare('DELETE FROM site_clicks WHERE device_hash=?').bind(deviceHash).run();
     return json({ ok: true, excluded: true });
   }
 
