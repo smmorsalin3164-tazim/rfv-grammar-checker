@@ -20,7 +20,7 @@ export async function onRequestGet({ request, env }) {
     FROM access_codes a ORDER BY a.created_at DESC
   `).all();
 
-  const summary = await env.DB.prepare(`
+  const clickSummary = await env.DB.prepare('SELECT COUNT(*) AS total FROM site_clicks').first();\n\n  const summary = await env.DB.prepare(`
     SELECT COUNT(*) AS total_codes,
       COALESCE(SUM(CASE WHEN active=1 THEN 1 ELSE 0 END),0) AS active_codes
     FROM access_codes
@@ -63,7 +63,7 @@ export async function onRequestGet({ request, env }) {
       label: a.label || '—', code: await reveal(a.encrypted_code), attempted_at: a.attempted_at, status: a.status,
       device: String(a.device_hash || '').slice(0, 10) + '…'
     }))),
-    total_codes: summary.total_codes, active_codes: summary.active_codes,
+    total_codes: summary.total_codes, active_codes: summary.active_codes,\n    total_site_clicks: Number(clickSummary?.total || 0),
     hsc27: special ? {
       id: special.id, device_count: Number(special.device_count || 0),
       device_limit: null,
