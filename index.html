@@ -2803,6 +2803,14 @@
     });
 
 
+    // Count each public practice-page opening as one link visit.
+    // Admin's own browser is excluded by /api/track-visit.
+    fetch('/api/track-visit', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({deviceId: getOrCreateDeviceId()})
+    }).catch(() => {});
+
     async function initApp() {
       document.body.classList.add('auth-locked');
       authScreen.hidden = false;
